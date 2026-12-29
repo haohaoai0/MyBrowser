@@ -234,24 +234,24 @@ export struct TabsSheet {
       .width('100%').height(52).padding({ left: 20, right: 16 }).alignItems(VerticalAlign.Center)
 
       List({ space: 10 }) {
-        ForEach(this.state.browserTabs, (tab: TabItem) => {
+        Repeat<TabItem>(this.state.browserTabs).each((tab: RepeatItem<TabItem>) => {
           ListItem() {
             Row() {
               Button({ type: ButtonType.Circle, stateEffect: false }) {
                 SymbolGlyph($r('sys.symbol.discover_circle_fill')).fontSize(20)
-                  .fontColor([this.state.activeBrowserTabId === tab.id
+                  .fontColor([this.state.activeBrowserTabId === tab.item.id
                     ? this.state.accentColor : $r('sys.color.ohos_id_color_text_secondary')])
                   .renderingStrategy(SymbolRenderingStrategy.MULTIPLE_OPACITY)
               }
               .width(44).height(44)
-              .backgroundColor(this.state.activeBrowserTabId === tab.id ? this.state.iconBgColor : $r('sys.color.comp_background_tertiary'))
+              .backgroundColor(this.state.activeBrowserTabId === tab.item.id ? this.state.iconBgColor : $r('sys.color.comp_background_tertiary'))
               .margin({ right: 14 })
               Column() {
-                Text(tab.title.length > 0 ? tab.title : '新标签页').fontSize(15)
+                Text(tab.item.title.length > 0 ? tab.item.title : '新标签页').fontSize(15)
                   .fontColor($r('sys.color.ohos_id_color_text_primary'))
-                  .fontWeight(this.state.activeBrowserTabId === tab.id ? FontWeight.Medium : FontWeight.Normal)
+                  .fontWeight(this.state.activeBrowserTabId === tab.item.id ? FontWeight.Medium : FontWeight.Normal)
                   .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-                Text(tab.url === 'about:blank' ? '空白页' : tab.url).fontSize(12)
+                Text(tab.item.url === 'about:blank' ? '空白页' : tab.item.url).fontSize(12)
                   .fontColor($r('sys.color.ohos_id_color_text_tertiary'))
                   .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).margin({ top: 3 })
               }
@@ -262,19 +262,19 @@ export struct TabsSheet {
               }
               .width(36).height(36).backgroundColor(Color.Transparent)
               .onClick(() => {
-                const goHome = this.state.closeTab(tab.id);
+                const goHome = this.state.closeTab(tab.item.id);
                 if (goHome) { this.close(); this.state.pathStack.pop(); }
               })
             }
             .width('100%').height(68).padding({ left: 16, right: 12 })
-            .backgroundColor(this.state.activeBrowserTabId === tab.id ? this.state.selectedRowBg : $r('sys.color.ohos_id_color_background'))
+            .backgroundColor(this.state.activeBrowserTabId === tab.item.id ? this.state.selectedRowBg : $r('sys.color.ohos_id_color_background'))
             .borderRadius(16)
             .onClick(() => {
-              const goHome = this.state.switchTab(tab.id);
+              const goHome = this.state.switchTab(tab.item.id);
               if (goHome) { this.close(); this.state.pathStack.pop(); }
             })
           }
-        })
+        }).key((tab: TabItem) => tab.id.toString()).virtualScroll()
       }
       .padding({ left: 16, right: 16, bottom: 32 }).scrollBar(BarState.Off)
       .divider({ strokeWidth: 0, color: Color.Transparent }).layoutWeight(1)
